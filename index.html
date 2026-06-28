@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Central</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #0f0f1a; color: white; min-height: 100vh; padding: 30px; }
+    h1 { text-align: center; font-size: 2.5rem; color: #7c3aed; margin-bottom: 10px; }
+    p { text-align: center; color: #aaa; margin-bottom: 30px; }
+    .box { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 40px; }
+    textarea { width: 100%; max-width: 700px; height: 100px; padding: 15px; border-radius: 10px; border: 2px solid #7c3aed; background: #1a1a2e; color: white; font-size: 1rem; }
+    button { padding: 12px 40px; background: #7c3aed; color: white; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; }
+    .results { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+    .card { background: #1a1a2e; border: 1px solid #7c3aed; border-radius: 12px; padding: 20px; width: 100%; max-width: 340px; }
+    .rank { font-size: 1.5rem; font-weight: bold; color: #7c3aed; }
+    .source { color: #a78bfa; margin: 8px 0; font-weight: bold; }
+    .answer { font-size: 0.9rem; color: #ccc; line-height: 1.6; margin-top: 10px; }
+    #status { text-align: center; color: #7c3aed; margin: 20px; font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+  <h1>AI Central</h1>
+  <p>Ask once. Get top 2 answers from multiple AIs.</p>
+  <div class="box">
+    <textarea id="q" placeholder="Type your question here..."></textarea>
+    <button id="btn">Get Top 2 Answers</button>
+  </div>
+  <div id="status"></div>
+  <div id="results" class="results"></div>
+
+  <script>
+    document.getElementById('btn').addEventListener('click', function() {
+      var question = document.getElementById('q').value;
+      if (!question) { alert('Please type a question!'); return; }
+
+      document.getElementById('status').innerText = 'Asking all AIs... please wait...';
+      document.getElementById('results').innerHTML = '';
+
+      fetch('http://localhost:3001/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: question })
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        document.getElementById('status').innerText = '';
+        var html = '';
+        for (var i = 0; i < data.top3.length; i++) {
+          html += '<div class="card">';
+          html += '<div class="rank">#' + (i+1) + '</div>';
+      
+          html += '<div class="answer">' + data.top3[i].answer + '</div>';
+          html += '</div>';
+        }
+        document.getElementById('results').innerHTML = html;
+      })
+      .catch(function(err) {
+        document.getElementById('status').innerText = 'Error: ' + err.message;
+        console.log('Error:', err);
+      });
+    });
+  </script>
+</body>
+</html>
